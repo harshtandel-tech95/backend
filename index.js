@@ -19,6 +19,7 @@ const { startGemstoneScheduler } = require('./lib/gemstoneScheduler');
 const { startOccasionCouponScheduler } = require('./lib/occasionCouponScheduler');
 const { startDgrpReminderScheduler } = require('./lib/dgrpReminderScheduler');
 const { startClickpostDeliveredScheduler } = require('./lib/clickpostDeliveredScheduler');
+const { warmOrderStatusSnapshots } = require('./lib/orderStatusReport');
 const { getSkuIndex, attachSkuIndexStore, ensureSkuIndexIndexes, skuIndexStatus } = require('./lib/skuIndex');
 const { governorStats } = require('./lib/shopify');
 
@@ -280,6 +281,8 @@ const start = async () => {
     await startDgrpReminderScheduler(fastify);
     // ClickPost Delivered -> Shopify + Mongo auto-sync every 30 min (safety net for missed webhooks)
     startClickpostDeliveredScheduler(fastify.mongo.db, fastify.log);
+    // Warm Order Status 90-day snapshot in background after boot so the dashboard opens instantly
+    warmOrderStatusSnapshots(fastify.mongo.db, fastify.log);
 
   } catch (err) {
     console.error('❌ STARTUP ERROR');
